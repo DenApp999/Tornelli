@@ -200,12 +200,12 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 0.1em;
+      margin-bottom: 0.06em;
     }
     .giant-lbl.cassa-lbl { color: var(--cassa-accent); }
 
     .giant-num {
-      font-size: min(25vw, 50dvh);
+      font-size: min(27vw, 56dvh);
       font-weight: 950;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.03em;
@@ -215,25 +215,13 @@
     .giant-num.order-num { color: var(--text); }
     .giant-num.placeholder { opacity: 0.2; }
 
-    .giant-sep {
-      font-size: min(16vw, 34dvh);
-      font-weight: 900;
-      color: var(--muted);
-      opacity: 0.45;
-      line-height: 0.88;
-      padding-top: 0.22em;
-    }
-
     @media (orientation: portrait) {
       .giant-readout {
         flex-direction: column;
         gap: clamp(8px, 2vh, 24px);
       }
-      .giant-sep {
-        display: none;
-      }
       .giant-num {
-        font-size: min(46vw, 27dvh);
+        font-size: min(48vw, 29dvh);
       }
       .giant-block.order-block {
         padding-top: 10px;
@@ -258,67 +246,6 @@
     .giant-readout.attention {
       animation: attentionPulse 0.4s ease-in-out 3;
     }
-
-    /* LIVE DRAFT BAR (slim strip at bottom of display) */
-    .draft-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 4px 10px;
-      flex-shrink: 0;
-    }
-
-    .draft-status {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.95rem;
-      font-weight: 800;
-    }
-
-    .draft-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-variant-numeric: tabular-nums;
-      font-size: 1.05rem;
-    }
-    .draft-pill .dc { color: var(--cassa-accent); }
-    .draft-pill .do { color: var(--num-accent); }
-
-    .draft-hint {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    @media (max-width: 580px) {
-      .draft-hint { display: none; }
-    }
-
-    .draft-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .mini-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .mini-btn:active { transform: scale(0.95); }
 
     /* BOTTOM FAST KEYPAD ZONE (~20% height) */
     .keypad-zone {
@@ -485,21 +412,13 @@
       font-size: 0.8rem;
     }
 
-    [data-layout="sides-lr"] .draft-bar {
-      padding: 3px 8px;
-    }
-
-    [data-layout="sides-lr"] .draft-hint {
-      display: none;
-    }
-
     [data-layout="sides-lr"] .giant-readout {
       flex-direction: column;
       gap: clamp(6px, 1.8vh, 18px);
     }
 
     [data-layout="sides-lr"] .giant-num {
-      font-size: min(34vw, 35dvh);
+      font-size: min(38vw, 39dvh);
     }
 
     [data-layout="sides-lr"] .giant-block.order-block {
@@ -650,7 +569,6 @@
         <div class="tools">
           <button class="icon-btn" id="btnInstall" title="Installa come App" style="display:none;">📲</button>
           <button class="icon-btn" id="btnPulse" title="Lampeggia per richiamare">✨</button>
-          <button class="icon-btn" id="btnSort" title="Ordina casse numericamente">⇅</button>
           <button class="icon-btn" id="btnSound" title="Suono">🔔</button>
           <button class="icon-btn" id="btnTheme" title="Tema">🌙</button>
           <button class="icon-btn" id="btnFullscreen" title="Schermo intero">⛶</button>
@@ -666,20 +584,6 @@
         <div class="giant-block order-block">
           <div class="giant-lbl">ORDINE</div>
           <div class="giant-num order-num placeholder" id="dispOrdine">--</div>
-        </div>
-      </div>
-
-      <div class="draft-bar">
-        <div class="draft-status">
-          <div class="draft-pill" id="draftPill">
-            <span>Prossimo:</span>
-            <span class="dc" id="draftCassaVal">--</span>
-            <span class="do" id="draftOrdineVal">--</span>
-          </div>
-          <span class="draft-hint" id="draftHint">Scegli cassa e 2 cifre: aggiorna subito</span>
-        </div>
-        <div class="draft-actions">
-          <button class="mini-btn" id="btnClearDisplay" title="Pulisci schermo grande">Pulisci</button>
         </div>
       </div>
     </section>
@@ -797,16 +701,10 @@
       const dispCassa = document.getElementById("dispCassa");
       const dispOrdine = document.getElementById("dispOrdine");
       const giantReadout = document.getElementById("giantReadout");
-      const draftCassaVal = document.getElementById("draftCassaVal");
-      const draftOrdineVal = document.getElementById("draftOrdineVal");
-      const draftHint = document.getElementById("draftHint");
-      const draftPill = document.getElementById("draftPill");
       const btnZero = document.getElementById("btnZero");
       const btnGo = document.getElementById("btnGo");
       const btnDel = document.getElementById("btnDel");
-      const btnClearDisplay = document.getElementById("btnClearDisplay");
       const btnPulse = document.getElementById("btnPulse");
-      const btnSort = document.getElementById("btnSort");
       const btnSound = document.getElementById("btnSound");
       const btnTheme = document.getElementById("btnTheme");
       const btnFullscreen = document.getElementById("btnFullscreen");
@@ -880,8 +778,6 @@
       }
 
       function renderControls() {
-        btnSort.classList.toggle("active", config.sortCasse);
-        btnSort.textContent = config.sortCasse ? "⇅ 5..63" : "⇅ Orig";
         btnSound.textContent = config.sound ? "🔔" : "🔕";
         btnSound.classList.toggle("active", config.sound);
       }
@@ -914,21 +810,6 @@
       }
 
       function updateDraftUI() {
-        draftCassaVal.textContent = draftCassa !== null ? draftCassa : "--";
-        draftOrdineVal.textContent =
-          draftDigits.length === 0 ? "--" :
-          draftDigits.length === 1 ? draftDigits + "_" : draftDigits;
-
-        if (draftCassa === null) {
-          draftHint.textContent = "Tocca una cassa e digita 01–99";
-        } else if (draftDigits.length === 0) {
-          draftHint.textContent = config.keepCassa
-            ? `Cassa ${draftCassa} pronta: digita 2 cifre`
-            : `Digita 2 cifre per la cassa ${draftCassa}`;
-        } else {
-          draftHint.textContent = "Premi la 2ª cifra (o OK)";
-        }
-
         btnZero.classList.toggle("disabled", draftDigits === "0");
 
         const val = Number(draftDigits);
@@ -1015,9 +896,9 @@
 
       function submitCurrent() {
         if (draftCassa === null) {
-          draftPill.classList.remove("shake");
-          void draftPill.offsetWidth;
-          draftPill.classList.add("shake");
+          casseGrid.classList.remove("shake");
+          void casseGrid.offsetWidth;
+          casseGrid.classList.add("shake");
           return;
         }
         const n = Number(draftDigits);
@@ -1131,7 +1012,6 @@
       });
       btnDel.addEventListener("click", onBackspace);
       btnGo.addEventListener("click", submitCurrent);
-      btnClearDisplay.addEventListener("click", clearAll);
 
       btnPulse.addEventListener("click", () => {
         if (!shownCassa) return;
@@ -1139,13 +1019,6 @@
         void giantReadout.offsetWidth;
         giantReadout.classList.add("attention");
         playChime();
-      });
-
-      btnSort.addEventListener("click", () => {
-        config.sortCasse = !config.sortCasse;
-        saveConfig();
-        renderControls();
-        renderCasse();
       });
 
       btnSound.addEventListener("click", () => {
