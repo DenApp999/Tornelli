@@ -671,6 +671,7 @@
       <div class="pwa-diag" id="pwaDiag">Controllo stato Web App...</div>
 
       <div class="modal-actions">
+        <button class="btn-secondary" id="btnRefreshCache" title="Svuota cache vecchia e ricarica">Aggiorna cache</button>
         <button class="btn-secondary" id="btnDefaultCasse">Ripristina casse</button>
         <button class="btn-secondary" id="btnCancelSettings">Annulla</button>
         <button class="btn-primary" id="btnSaveSettings">Salva</button>
@@ -1084,7 +1085,8 @@
         if (!pwaDiag) return;
         const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
         let manifestOk = false;
-        let iconOk = false;
+        let icon192Ok = false;
+        let icon512Ok = false;
         let swOk = false;
         try {
           const res = await fetch("./manifest.json", { cache: "no-store" });
@@ -1092,22 +1094,41 @@
         } catch (_) {}
         try {
           const res = await fetch("./icon-192.png", { cache: "no-store" });
-          iconOk = res.ok;
+          icon192Ok = res.ok;
+        } catch (_) {}
+        try {
+          const res = await fetch("./icon-512.png", { cache: "no-store" });
+          icon512Ok = res.ok;
         } catch (_) {}
         try {
           if ("serviceWorker" in navigator) {
             const reg = await navigator.serviceWorker.getRegistration();
-            swOk = Boolean(reg);
+            swOk = Boolean(reg && reg.active);
           }
         } catch (_) {}
         const standalone = window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
         pwaDiag.innerHTML =
           `<strong>Stato Web App:</strong> HTTPS: ${isSecure ? "OK" : "NO"} · ` +
-          `manifest.json: ${manifestOk ? "OK" : "MANCANTE"} · ` +
-          `icona: ${iconOk ? "OK" : "MANCANTE"} · ` +
-          `Service Worker: ${swOk ? "OK" : "NO"}` +
+          `manifest: ${manifestOk ? "OK" : "MANCANTE"} · ` +
+          `icone: ${icon192Ok && icon512Ok ? "OK" : "MANCANTI"} · ` +
+          `SW: ${swOk ? "OK" : "NO"} · ` +
+          `Prompt: ${deferredInstallPrompt ? "PRONTO" : "NO"}` +
           (standalone ? " · <strong>Aperta come App</strong>" : "");
       }
+
+      document.getElementById("btnRefreshCache").addEventListener("click", async () => {
+        try {
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister()));
+          }
+        } catch (_) {}
+        location.reload();
+      });
 
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
