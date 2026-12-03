@@ -1,4 +1,5 @@
 {
+  "id": "./cartello-split.html",
   "name": "Chiama Numeri – Cartello Rapido",
   "short_name": "Chiama Numeri",
   "description": "Cartello digitale rapido per visualizzare cassa e numero d'ordine su tablet",
@@ -15,13 +16,25 @@
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
