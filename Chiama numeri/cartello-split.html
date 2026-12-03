@@ -430,6 +430,116 @@
     }
     .shake { animation: shake 0.22s ease; }
 
+    .pad-title {
+      display: none;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-align: center;
+      padding: 2px 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* TWO-HANDS SIDE LAYOUTS */
+    [data-layout="sides-lr"] .app,
+    [data-layout="sides-rl"] .app {
+      display: grid;
+      grid-template-columns: minmax(112px, 23vw) 1fr minmax(112px, 23vw);
+      grid-template-rows: 1fr;
+      gap: 6px;
+      padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    }
+
+    [data-layout="sides-lr"] .keypad-zone,
+    [data-layout="sides-rl"] .keypad-zone {
+      display: contents;
+    }
+
+    [data-layout="sides-lr"] .casse-panel { grid-column: 1; grid-row: 1; }
+    [data-layout="sides-lr"] .display-zone { grid-column: 2; grid-row: 1; }
+    [data-layout="sides-lr"] .numpad-panel { grid-column: 3; grid-row: 1; }
+
+    [data-layout="sides-rl"] .numpad-panel { grid-column: 1; grid-row: 1; }
+    [data-layout="sides-rl"] .display-zone { grid-column: 2; grid-row: 1; }
+    [data-layout="sides-rl"] .casse-panel { grid-column: 3; grid-row: 1; }
+
+    [data-layout="sides-lr"] .pad-title,
+    [data-layout="sides-rl"] .pad-title {
+      display: block;
+    }
+
+    [data-layout="sides-lr"] .display-zone,
+    [data-layout="sides-rl"] .display-zone {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+    }
+
+    [data-layout="sides-lr"] .display-topbar,
+    [data-layout="sides-rl"] .display-topbar {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    [data-layout="sides-lr"] .draft-hint,
+    [data-layout="sides-rl"] .draft-hint {
+      display: none;
+    }
+
+    [data-layout="sides-lr"] .giant-readout,
+    [data-layout="sides-rl"] .giant-readout {
+      flex-direction: column;
+      gap: clamp(8px, 2vh, 22px);
+    }
+
+    [data-layout="sides-lr"] .giant-sep,
+    [data-layout="sides-rl"] .giant-sep {
+      display: none;
+    }
+
+    [data-layout="sides-lr"] .giant-num,
+    [data-layout="sides-rl"] .giant-num {
+      font-size: min(26vw, 28dvh);
+    }
+
+    [data-layout="sides-lr"] .giant-block.order-block,
+    [data-layout="sides-rl"] .giant-block.order-block {
+      padding-top: 10px;
+      border-top: 2px solid var(--border);
+      min-width: 65%;
+    }
+
+    [data-layout="sides-lr"] .numpad-grid,
+    [data-layout="sides-rl"] .numpad-grid {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+    }
+
+    [data-layout="sides-lr"] .cassa-btn,
+    [data-layout="sides-rl"] .cassa-btn {
+      font-size: clamp(0.95rem, 2.3vw, 1.55rem);
+    }
+
+    [data-layout="sides-lr"] .num-btn,
+    [data-layout="sides-rl"] .num-btn {
+      font-size: clamp(1.05rem, 2.5vw, 1.7rem);
+    }
+
+    [data-layout="sides-lr"] .num-btn[data-digit="1"], [data-layout="sides-rl"] .num-btn[data-digit="1"] { order: 1; }
+    [data-layout="sides-lr"] .num-btn[data-digit="2"], [data-layout="sides-rl"] .num-btn[data-digit="2"] { order: 2; }
+    [data-layout="sides-lr"] .num-btn[data-digit="3"], [data-layout="sides-rl"] .num-btn[data-digit="3"] { order: 3; }
+    [data-layout="sides-lr"] .num-btn[data-digit="4"], [data-layout="sides-rl"] .num-btn[data-digit="4"] { order: 4; }
+    [data-layout="sides-lr"] .num-btn[data-digit="5"], [data-layout="sides-rl"] .num-btn[data-digit="5"] { order: 5; }
+    [data-layout="sides-lr"] .num-btn[data-digit="6"], [data-layout="sides-rl"] .num-btn[data-digit="6"] { order: 6; }
+    [data-layout="sides-lr"] .num-btn[data-digit="7"], [data-layout="sides-rl"] .num-btn[data-digit="7"] { order: 7; }
+    [data-layout="sides-lr"] .num-btn[data-digit="8"], [data-layout="sides-rl"] .num-btn[data-digit="8"] { order: 8; }
+    [data-layout="sides-lr"] .num-btn[data-digit="9"], [data-layout="sides-rl"] .num-btn[data-digit="9"] { order: 9; }
+    [data-layout="sides-lr"] #btnDel, [data-layout="sides-rl"] #btnDel { order: 10; }
+    [data-layout="sides-lr"] #btnZero, [data-layout="sides-rl"] #btnZero { order: 11; }
+    [data-layout="sides-lr"] #btnGo, [data-layout="sides-rl"] #btnGo { order: 12; }
+
     /* SETTINGS MODAL */
     .modal-backdrop {
       position: fixed;
@@ -467,15 +577,25 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
-    .field input[type="text"] {
+    .field input[type="text"],
+    .field select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       width: 100%;
+    }
+    .pwa-diag {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
     .field small { color: var(--muted); font-size: 0.78rem; }
 
@@ -574,11 +694,13 @@
 
     <!-- BOTTOM FAST KEYPAD ZONE -->
     <main class="keypad-zone">
-      <section class="pad-panel" aria-label="Casse">
+      <section class="pad-panel casse-panel" aria-label="Casse">
+        <div class="pad-title">Casse</div>
         <div class="casse-grid" id="casseGrid"></div>
       </section>
 
-      <section class="pad-panel" aria-label="Tastierino numerico">
+      <section class="pad-panel numpad-panel" aria-label="Tastierino numerico">
+        <div class="pad-title">Ordine</div>
         <div class="numpad-grid">
           <button class="num-btn" data-digit="1">1</button>
           <button class="num-btn" data-digit="2">2</button>
@@ -608,6 +730,20 @@
         <small>Predefinito: 5-6-18-19-20-21-22-23-24-25-26-27-28-29-63</small>
       </div>
 
+      <div class="field">
+        <label for="selLayout">Posizione dei tasti</label>
+        <select id="selLayout">
+          <option value="bottom">In basso (80% numero sopra, tasti sotto)</option>
+          <option value="sides-lr">Ai lati (2 mani): Casse a sinistra · Ordine a destra</option>
+          <option value="sides-rl">Ai lati (invertito): Ordine a sinistra · Casse a destra</option>
+        </select>
+      </div>
+
+      <label class="toggle-row">
+        <span>Schermo intero + verticale al 1° tocco</span>
+        <input type="checkbox" id="chkAutoFullscreen" />
+      </label>
+
       <label class="toggle-row">
         <span>Mantieni selezionata l'ultima cassa (2 tocchi se non cambia)</span>
         <input type="checkbox" id="chkKeepCassa" />
@@ -628,6 +764,8 @@
         <input type="checkbox" id="chkSound" />
       </label>
 
+      <div class="pwa-diag" id="pwaDiag">Controllo stato Web App...</div>
+
       <div class="modal-actions">
         <button class="btn-secondary" id="btnDefaultCasse">Ripristina casse</button>
         <button class="btn-secondary" id="btnCancelSettings">Annulla</button>
@@ -641,6 +779,7 @@
       const DEFAULT_CASSE = [5, 6, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 63];
       const STORAGE_KEY = "chiama_numeri_split_v2";
       const THEMES = ["dark", "light", "highvis"];
+      const LAYOUTS = ["bottom", "sides-lr", "sides-rl"];
 
       let config = loadConfig();
       let draftCassa = null;
@@ -650,6 +789,7 @@
       let history = [];
       let wakeLock = null;
       let audioCtx = null;
+      let userExitedFullscreen = false;
 
       // DOM
       const casseGrid = document.getElementById("casseGrid");
@@ -676,10 +816,13 @@
 
       const modalBackdrop = document.getElementById("modalBackdrop");
       const inputCasse = document.getElementById("inputCasse");
+      const selLayout = document.getElementById("selLayout");
+      const chkAutoFullscreen = document.getElementById("chkAutoFullscreen");
       const chkKeepCassa = document.getElementById("chkKeepCassa");
       const chkSort = document.getElementById("chkSort");
       const chkAutoShow = document.getElementById("chkAutoShow");
       const chkSound = document.getElementById("chkSound");
+      const pwaDiag = document.getElementById("pwaDiag");
 
       function loadConfig() {
         try {
@@ -688,6 +831,8 @@
             const p = JSON.parse(raw);
             return {
               casse: Array.isArray(p.casse) && p.casse.length ? p.casse : [...DEFAULT_CASSE],
+              layout: LAYOUTS.includes(p.layout) ? p.layout : "bottom",
+              autoFullscreen: p.autoFullscreen !== undefined ? Boolean(p.autoFullscreen) : true,
               keepCassa: p.keepCassa !== undefined ? Boolean(p.keepCassa) : true,
               sortCasse: p.sortCasse !== undefined ? Boolean(p.sortCasse) : true,
               autoShow: p.autoShow !== undefined ? Boolean(p.autoShow) : true,
@@ -698,6 +843,8 @@
         } catch (_) {}
         return {
           casse: [...DEFAULT_CASSE],
+          layout: "bottom",
+          autoFullscreen: true,
           keepCassa: true,
           sortCasse: true,
           autoShow: true,
@@ -720,6 +867,14 @@
         btnTheme.textContent = labels[config.theme] || "🎨";
       }
 
+      function applyLayout() {
+        if (config.layout === "bottom") {
+          document.documentElement.removeAttribute("data-layout");
+        } else {
+          document.documentElement.setAttribute("data-layout", config.layout);
+        }
+      }
+
       function renderControls() {
         btnSort.classList.toggle("active", config.sortCasse);
         btnSort.textContent = config.sortCasse ? "⇅ 5..63" : "⇅ Orig";
@@ -736,7 +891,12 @@
       function renderCasse() {
         const list = getOrderedCasse();
         casseGrid.innerHTML = "";
-        const cols = list.length <= 12 ? 4 : 5;
+        let cols;
+        if (config.layout === "bottom") {
+          cols = list.length <= 12 ? 4 : 5;
+        } else {
+          cols = list.length <= 10 ? 2 : 3;
+        }
         casseGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
 
         list.forEach((num) => {
@@ -1006,13 +1166,21 @@
         } catch (_) {}
       }
 
+      async function enterFullscreenAndLock() {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          try {
+            await document.documentElement.requestFullscreen();
+          } catch (_) {}
+        }
+        await lockPortraitOrientation();
+      }
+
       btnFullscreen.addEventListener("click", async () => {
         if (!document.fullscreenElement) {
-          try {
-            await document.documentElement.requestFullscreen?.();
-            await lockPortraitOrientation();
-          } catch (_) {}
+          userExitedFullscreen = false;
+          await enterFullscreenAndLock();
         } else {
+          userExitedFullscreen = true;
           document.exitFullscreen?.().catch(() => {});
         }
       });
@@ -1022,6 +1190,35 @@
           lockPortraitOrientation();
         }
       });
+
+      document.addEventListener("click", (e) => {
+        if (!config.autoFullscreen || userExitedFullscreen || document.fullscreenElement) return;
+        if (e.target.closest("#btnFullscreen") || e.target.closest("#modalBackdrop") || e.target.closest("#btnSettings")) return;
+        enterFullscreenAndLock();
+      }, true);
+
+      async function updatePwaDiag() {
+        if (!pwaDiag) return;
+        const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+        let manifestOk = false;
+        let swOk = false;
+        try {
+          const res = await fetch("./manifest.json", { cache: "no-store" });
+          manifestOk = res.ok;
+        } catch (_) {}
+        try {
+          if ("serviceWorker" in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            swOk = Boolean(reg);
+          }
+        } catch (_) {}
+        const standalone = window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+        pwaDiag.innerHTML =
+          `<strong>Stato Web App:</strong> HTTPS: ${isSecure ? "OK" : "NO"} · ` +
+          `manifest.json: ${manifestOk ? "OK" : "MANCANTE"} · ` +
+          `Service Worker: ${swOk ? "OK" : "NO"}` +
+          (standalone ? " · <strong>Aperta come App</strong>" : "");
+      }
 
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
@@ -1044,10 +1241,13 @@
 
       btnSettings.addEventListener("click", () => {
         inputCasse.value = config.casse.join("-");
+        selLayout.value = config.layout;
+        chkAutoFullscreen.checked = config.autoFullscreen;
         chkKeepCassa.checked = config.keepCassa;
         chkSort.checked = config.sortCasse;
         chkAutoShow.checked = config.autoShow;
         chkSound.checked = config.sound;
+        updatePwaDiag();
         modalBackdrop.classList.add("open");
       });
 
@@ -1065,11 +1265,14 @@
           .map((s) => s.trim())
           .filter(Boolean);
         if (parsed.length > 0) config.casse = parsed;
+        config.layout = LAYOUTS.includes(selLayout.value) ? selLayout.value : "bottom";
+        config.autoFullscreen = chkAutoFullscreen.checked;
         config.keepCassa = chkKeepCassa.checked;
         config.sortCasse = chkSort.checked;
         config.autoShow = chkAutoShow.checked;
         config.sound = chkSound.checked;
         saveConfig();
+        applyLayout();
         renderControls();
         renderCasse();
         updateDraftUI();
@@ -1092,6 +1295,7 @@
       });
 
       applyTheme();
+      applyLayout();
       renderControls();
       renderCasse();
       updateDraftUI();

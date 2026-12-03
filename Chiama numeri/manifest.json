@@ -5,7 +5,7 @@
   "description": "Cartello digitale rapido per visualizzare cassa e numero d'ordine su tablet",
   "start_url": "./cartello-split.html",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "portrait",
   "background_color": "#0b0f17",
