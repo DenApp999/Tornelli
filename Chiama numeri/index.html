@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Chiama Numeri – Cartello Rapido</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><text x='50' y='66' font-family='Arial,sans-serif' font-weight='900' font-size='52' text-anchor='middle' fill='%23f59e0b'>24</text></svg>" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #151c2c;
+      --surface-2: #1e293b;
+      --border: #2c3a52;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cassa-accent: #f59e0b;
+      --cassa-bg: #1e2433;
+      --cassa-active-bg: #f59e0b;
+      --cassa-active-text: #0b0f17;
+      --num-accent: #38bdf8;
+      --num-bg: #182235;
+      --ok-bg: #10b981;
+      --ok-text: #042f2e;
+      --danger: #ef4444;
+      --radius: 16px;
+      --gap: 10px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --cassa-accent: #d97706;
+      --cassa-bg: #ffffff;
+      --cassa-active-bg: #d97706;
+      --cassa-active-text: #ffffff;
+      --num-accent: #0284c7;
+      --num-bg: #ffffff;
+      --ok-bg: #059669;
+      --ok-text: #ffffff;
+    }
+
+    [data-theme="highvis"] {
+      --bg: #000000;
+      --surface: #111111;
+      --surface-2: #1f1f1f;
+      --border: #444444;
+      --text: #ffffff;
+      --muted: #d4d4d4;
+      --cassa-accent: #facc15;
+      --cassa-bg: #161616;
+      --cassa-active-bg: #facc15;
+      --cassa-active-text: #000000;
+      --num-accent: #ffffff;
+      --num-bg: #161616;
+      --ok-bg: #22c55e;
+      --ok-text: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: manipulation;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      gap: var(--gap);
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      min-height: 44px;
+    }
+
+    .history-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      min-width: 0;
+    }
+    .history-bar::-webkit-scrollbar { display: none; }
+
+    .history-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .history-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.08s ease;
+    }
+    .history-chip span.hc-cassa { color: var(--cassa-accent); }
+    .history-chip:active { transform: scale(0.94); }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      height: 40px;
+      padding: 0 11px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.active {
+      border-color: var(--cassa-accent);
+      color: var(--cassa-accent);
+    }
+
+    /* LIVE PREVIEW STRIP */
+    .preview-strip {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .preview-readout {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .preview-slot {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 4px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 2px solid transparent;
+      min-width: 120px;
+      justify-content: center;
+      transition: border-color 0.15s ease;
+    }
+
+    .preview-slot.waiting {
+      border-color: var(--cassa-accent);
+    }
+    .preview-slot.waiting-num {
+      border-color: var(--num-accent);
+    }
+
+    .slot-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .slot-val {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      min-width: 2ch;
+      text-align: center;
+    }
+    .slot-val.cassa { color: var(--cassa-accent); }
+    .slot-val.ordine { color: var(--num-accent); }
+    .slot-val.empty { color: var(--muted); opacity: 0.45; }
+
+    .preview-sep {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    .reset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .reset-btn:active { transform: scale(0.95); }
+
+    /* MAIN KEYPAD AREA */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: var(--gap);
+    }
+
+    @media (orientation: portrait), (max-width: 720px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 0.9fr 1.1fr;
+      }
+      .preview-slot {
+        min-width: 96px;
+        padding: 4px 10px;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 8px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .panel-header .badge-hint {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--cassa-accent);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* CASSE GRID */
+    .casse-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .casse-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+    }
+
+    .cassa-btn {
+      background: var(--cassa-bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: clamp(1.4rem, 3.2vw, 2.3rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.06s ease, background 0.1s ease, border-color 0.1s ease;
+    }
+    .cassa-btn:active {
+      transform: scale(0.93);
+    }
+    .cassa-btn.selected {
+      background: var(--cassa-active-bg);
+      color: var(--cassa-active-text);
+      border-color: var(--cassa-active-bg);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    /* NUMPAD */
+    .numpad-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .num-btn {
+      background: var(--num-bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.06s ease, background 0.1s ease, opacity 0.15s ease;
+    }
+    .num-btn:active {
+      transform: scale(0.93);
+      background: var(--surface-2);
+    }
+    .num-btn.disabled {
+      opacity: 0.3;
+    }
+    .num-btn.action-del {
+      font-size: clamp(1.3rem, 2.8vw, 1.9rem);
+      color: var(--muted);
+    }
+    .num-btn.action-go {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-bg);
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .num-btn.action-go:disabled {
+      background: var(--surface-2);
+      color: var(--muted);
+      border-color: var(--border);
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.22s ease;
+    }
+
+    /* GIANT CUSTOMER SIGNBOARD OVERLAY */
+    .signboard {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      color: var(--text);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      cursor: pointer;
+    }
+    .signboard.open {
+      display: flex;
+    }
+
+    .signboard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      opacity: 0.72;
+      z-index: 2;
+    }
+
+    .signboard-badge {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .signboard-tools {
+      display: flex;
+      gap: 8px;
+    }
+
+    .signboard-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 3vw, 48px);
+      width: 100%;
+      min-height: 0;
+    }
+
+    .sign-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .sign-label {
+      font-size: clamp(1.1rem, 3.2vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.15em;
+    }
+    .sign-label.cassa-lbl { color: var(--cassa-accent); opacity: 0.9; }
+
+    .sign-digits {
+      font-size: clamp(6rem, 25vw, 28rem);
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 0.9;
+    }
+    .sign-digits.cassa-num { color: var(--cassa-accent); }
+    .sign-digits.order-num { color: var(--text); }
+
+    .sign-sep {
+      font-size: clamp(4rem, 16vw, 18rem);
+      font-weight: 900;
+      color: var(--muted);
+      opacity: 0.5;
+      line-height: 0.9;
+      padding-top: 0.35em;
+    }
+
+    @media (orientation: landscape) {
+      .sign-digits {
+        font-size: min(23vw, 54dvh);
+      }
+      .sign-sep {
+        font-size: min(14vw, 34dvh);
+      }
+    }
+
+    @media (orientation: portrait) {
+      .signboard-center {
+        flex-direction: column;
+        gap: clamp(12px, 3vh, 32px);
+      }
+      .sign-sep {
+        display: none;
+      }
+      .sign-digits {
+        font-size: min(44vw, 29dvh);
+      }
+      .sign-block.order-block {
+        padding-top: 12px;
+        border-top: 3px solid var(--border);
+        min-width: 60%;
+      }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0.2; }
+      65% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .signboard.open .signboard-center {
+      animation: popIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @keyframes attentionPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.03); }
+    }
+    .signboard-center.attention {
+      animation: attentionPulse 0.45s ease-in-out 3;
+    }
+
+    .signboard-bottom {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      padding-top: 6px;
+    }
+
+    .return-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    /* SETTINGS MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .field input[type="text"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      width: 100%;
+    }
+    .field small {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-of-type { border-bottom: none; }
+    .toggle-row span {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--cassa-accent);
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      background: var(--cassa-active-bg);
+      color: var(--cassa-active-text);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="history-bar" id="historyBar" aria-label="Ultimi numeri chiamati">
+        <span class="history-label">Recenti:</span>
+        <span style="color: var(--muted); font-size: 0.82rem;" id="historyEmpty">nessuno</span>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="btnSort" title="Ordina casse numericamente">⇅ Ordine</button>
+        <button class="icon-btn" id="btnSound" title="Suono di conferma">🔔</button>
+        <button class="icon-btn" id="btnTheme" title="Cambia contrasto / tema">🎨</button>
+        <button class="icon-btn" id="btnFullscreen" title="Schermo intero">⛶</button>
+        <button class="icon-btn" id="btnSettings" title="Impostazioni">⚙️</button>
+      </div>
+    </header>
+
+    <!-- LIVE PREVIEW -->
+    <section class="preview-strip">
+      <div class="preview-readout">
+        <div class="preview-slot waiting" id="slotCassa">
+          <span class="slot-label">Cassa</span>
+          <span class="slot-val cassa empty" id="valCassa">--</span>
+        </div>
+        <span class="preview-sep">-</span>
+        <div class="preview-slot" id="slotOrdine">
+          <span class="slot-label">Ordine</span>
+          <span class="slot-val ordine empty" id="valOrdine">--</span>
+        </div>
+      </div>
+      <button class="reset-btn" id="btnReset" title="Azzera selezione">Azzera</button>
+    </section>
+
+    <!-- MAIN KEYPAD WORKSPACE -->
+    <main class="workspace">
+      <section class="panel" aria-label="Selezione Cassa">
+        <div class="panel-header">
+          <span>1 · Cassa</span>
+          <span class="badge-hint" id="casseHint">Tocca la cassa</span>
+        </div>
+        <div class="casse-grid" id="casseGrid"></div>
+      </section>
+
+      <section class="panel" aria-label="Tastierino Numero Ordine">
+        <div class="panel-header">
+          <span>2 · Numero (01 – 99)</span>
+          <span class="badge-hint">2 cifre = mostra subito</span>
+        </div>
+        <div class="numpad-grid" id="numpadGrid">
+          <button class="num-btn" data-digit="1">1</button>
+          <button class="num-btn" data-digit="2">2</button>
+          <button class="num-btn" data-digit="3">3</button>
+          <button class="num-btn" data-digit="4">4</button>
+          <button class="num-btn" data-digit="5">5</button>
+          <button class="num-btn" data-digit="6">6</button>
+          <button class="num-btn" data-digit="7">7</button>
+          <button class="num-btn" data-digit="8">8</button>
+          <button class="num-btn" data-digit="9">9</button>
+          <button class="num-btn action-del" id="btnDel" aria-label="Cancella cifra">⌫</button>
+          <button class="num-btn" data-digit="0" id="btnZero">0</button>
+          <button class="num-btn action-go" id="btnGo" disabled>MOSTRA</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- GIANT CUSTOMER SIGNBOARD -->
+  <div class="signboard" id="signboard" role="dialog" aria-modal="true" aria-label="Numero chiamato">
+    <div class="signboard-top">
+      <span class="signboard-badge">NUMERO IN CHIAMATA</span>
+      <div class="signboard-tools">
+        <button class="icon-btn" id="btnPulse" title="Lampeggia per attirare l'attenzione">✨ Richiama</button>
+        <button class="icon-btn" id="btnCloseSign" title="Torna alla tastiera">✕ Nuovo</button>
+      </div>
+    </div>
+
+    <div class="signboard-center" id="signCenter">
+      <div class="sign-block cassa-block">
+        <div class="sign-label cassa-lbl">CASSA</div>
+        <div class="sign-digits cassa-num" id="signCassa">24</div>
+      </div>
+      <div class="sign-sep">-</div>
+      <div class="sign-block order-block">
+        <div class="sign-label">ORDINE</div>
+        <div class="sign-digits order-num" id="signOrdine">07</div>
+      </div>
+    </div>
+
+    <div class="signboard-bottom">
+      <span class="return-pill" id="signHint">Tocca ovunque per inserire un nuovo numero</span>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Impostazioni</h2>
+
+      <div class="field">
+        <label for="inputCasse">Numeri Casse (separati da trattino o virgola)</label>
+        <input type="text" id="inputCasse" />
+        <small>Predefinito: 5-6-22-23-24-25-26-27-28-29-18-19-21-20-63</small>
+      </div>
+
+      <label class="toggle-row">
+        <span>Ordina casse dal più piccolo al più grande</span>
+        <input type="checkbox" id="chkSort" />
+      </label>
+
+      <label class="toggle-row">
+        <span>Mostra automaticamente alla 2ª cifra</span>
+        <input type="checkbox" id="chkAutoShow" />
+      </label>
+
+      <label class="toggle-row">
+        <span>Tocca ovunque sul cartello per chiudere</span>
+        <input type="checkbox" id="chkTapAnywhere" />
+      </label>
+
+      <label class="toggle-row">
+        <span>Suono bip alla comparsa del cartello</span>
+        <input type="checkbox" id="chkSound" />
+      </label>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnDefaultCasse">Ripristina casse</button>
+        <button class="btn-secondary" id="btnCancelSettings">Annulla</button>
+        <button class="btn-primary" id="btnSaveSettings">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_CASSE = [5, 6, 22, 23, 24, 25, 26, 27, 28, 29, 18, 19, 21, 20, 63];
+      const STORAGE_KEY = "chiama_numeri_config_v1";
+      const THEMES = ["dark", "light", "highvis"];
+
+      let config = loadConfig();
+      let selectedCassa = null;
+      let digits = "";
+      let history = [];
+      let wakeLock = null;
+      let audioCtx = null;
+
+      // DOM elements
+      const casseGrid = document.getElementById("casseGrid");
+      const valCassa = document.getElementById("valCassa");
+      const valOrdine = document.getElementById("valOrdine");
+      const slotCassa = document.getElementById("slotCassa");
+      const slotOrdine = document.getElementById("slotOrdine");
+      const btnZero = document.getElementById("btnZero");
+      const btnGo = document.getElementById("btnGo");
+      const btnDel = document.getElementById("btnDel");
+      const btnReset = document.getElementById("btnReset");
+      const btnSort = document.getElementById("btnSort");
+      const btnSound = document.getElementById("btnSound");
+      const btnTheme = document.getElementById("btnTheme");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const btnSettings = document.getElementById("btnSettings");
+      const historyBar = document.getElementById("historyBar");
+      const signboard = document.getElementById("signboard");
+      const signCenter = document.getElementById("signCenter");
+      const signCassa = document.getElementById("signCassa");
+      const signOrdine = document.getElementById("signOrdine");
+      const signHint = document.getElementById("signHint");
+      const btnPulse = document.getElementById("btnPulse");
+      const btnCloseSign = document.getElementById("btnCloseSign");
+
+      // Settings modal
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const inputCasse = document.getElementById("inputCasse");
+      const chkSort = document.getElementById("chkSort");
+      const chkAutoShow = document.getElementById("chkAutoShow");
+      const chkTapAnywhere = document.getElementById("chkTapAnywhere");
+      const chkSound = document.getElementById("chkSound");
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              casse: Array.isArray(parsed.casse) && parsed.casse.length ? parsed.casse : [...DEFAULT_CASSE],
+              sortCasse: Boolean(parsed.sortCasse),
+              autoShow: parsed.autoShow !== undefined ? Boolean(parsed.autoShow) : true,
+              tapAnywhere: parsed.tapAnywhere !== undefined ? Boolean(parsed.tapAnywhere) : true,
+              sound: parsed.sound !== undefined ? Boolean(parsed.sound) : true,
+              theme: THEMES.includes(parsed.theme) ? parsed.theme : "dark"
+            };
+          }
+        } catch (_) {}
+        return {
+          casse: [...DEFAULT_CASSE],
+          sortCasse: false,
+          autoShow: true,
+          tapAnywhere: true,
+          sound: true,
+          theme: "dark"
+        };
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch (_) {}
+      }
+
+      function applyTheme() {
+        if (config.theme === "dark") {
+          document.documentElement.removeAttribute("data-theme");
+        } else {
+          document.documentElement.setAttribute("data-theme", config.theme);
+        }
+        const labels = { dark: "🌙", light: "☀️", highvis: "⚡" };
+        btnTheme.textContent = labels[config.theme] || "🎨";
+      }
+
+      function renderTopControls() {
+        btnSort.classList.toggle("active", config.sortCasse);
+        btnSort.textContent = config.sortCasse ? "⇅ 5..63" : "⇅ Orig";
+        btnSound.textContent = config.sound ? "🔔" : "🔕";
+        btnSound.classList.toggle("active", config.sound);
+        signHint.textContent = config.tapAnywhere
+          ? "Tocca ovunque per inserire un nuovo numero"
+          : "Premi '✕ Nuovo' in alto per tornare alla tastiera";
+      }
+
+      function getOrderedCasse() {
+        const list = [...config.casse];
+        if (config.sortCasse) {
+          list.sort((a, b) => Number(a) - Number(b));
+        }
+        return list;
+      }
+
+      function renderCasse() {
+        const list = getOrderedCasse();
+        casseGrid.innerHTML = "";
+
+        // Adjust columns nicely if user customizes count
+        const cols = list.length <= 12 ? 4 : 5;
+        casseGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+        list.forEach((num) => {
+          const btn = document.createElement("button");
+          btn.className = "cassa-btn" + (String(selectedCassa) === String(num) ? " selected" : "");
+          btn.textContent = String(num);
+          btn.type = "button";
+          btn.addEventListener("click", () => onSelectCassa(String(num)));
+          casseGrid.appendChild(btn);
+        });
+      }
+
+      function updatePreview() {
+        if (selectedCassa !== null) {
+          valCassa.textContent = selectedCassa;
+          valCassa.classList.remove("empty");
+          slotCassa.classList.remove("waiting");
+        } else {
+          valCassa.textContent = "--";
+          valCassa.classList.add("empty");
+          slotCassa.classList.add("waiting");
+        }
+
+        if (digits.length === 0) {
+          valOrdine.textContent = "--";
+          valOrdine.classList.add("empty");
+          slotOrdine.classList.toggle("waiting-num", selectedCassa !== null);
+        } else if (digits.length === 1) {
+          valOrdine.textContent = digits + "_";
+          valOrdine.classList.remove("empty");
+          slotOrdine.classList.add("waiting-num");
+        } else {
+          valOrdine.textContent = digits;
+          valOrdine.classList.remove("empty");
+          slotOrdine.classList.remove("waiting-num");
+        }
+
+        // Block 00 (valid range 01 - 99)
+        btnZero.classList.toggle("disabled", digits === "0");
+
+        // Enable GO if cassa is selected and at least 1 valid digit (>0) is entered
+        const numVal = Number(digits);
+        const canShow = selectedCassa !== null && digits.length >= 1 && numVal >= 1 && numVal <= 99;
+        btnGo.disabled = !canShow;
+      }
+
+      function onSelectCassa(num) {
+        selectedCassa = num;
+        renderCasse();
+        updatePreview();
+        playTapSound(520, 0.035);
+
+        // If 2 digits are already entered (01..99), show immediately!
+        if (config.autoShow && digits.length === 2 && Number(digits) >= 1) {
+          showSignboard(selectedCassa, digits);
+        }
+      }
+
+      function onDigit(d) {
+        if (digits.length >= 2) {
+          // Start fresh on 3rd digit if user kept typing without autoShow
+          digits = "";
+        }
+
+        // Prevent 00
+        if (digits === "0" && d === "0") {
+          btnZero.classList.remove("shake");
+          void btnZero.offsetWidth;
+          btnZero.classList.add("shake");
+          playTapSound(180, 0.08);
+          return;
+        }
+
+        digits += d;
+        updatePreview();
+        playTapSound(640, 0.03);
+
+        if (config.autoShow && digits.length === 2 && selectedCassa !== null) {
+          showSignboard(selectedCassa, digits);
+        }
+      }
+
+      function onBackspace() {
+        if (digits.length > 0) {
+          digits = digits.slice(0, -1);
+          updatePreview();
+          playTapSound(400, 0.03);
+        } else if (selectedCassa !== null) {
+          selectedCassa = null;
+          renderCasse();
+          updatePreview();
+        }
+      }
+
+      function onReset() {
+        selectedCassa = null;
+        digits = "";
+        renderCasse();
+        updatePreview();
+      }
+
+      function submitCurrent() {
+        if (selectedCassa === null) {
+          slotCassa.classList.remove("shake");
+          void slotCassa.offsetWidth;
+          slotCassa.classList.add("shake");
+          return;
+        }
+        const n = Number(digits);
+        if (!digits || n < 1 || n > 99) return;
+        const formatted = digits.padStart(2, "0");
+        showSignboard(selectedCassa, formatted);
+      }
+
+      function showSignboard(cassa, ordine) {
+        signCassa.textContent = String(cassa);
+        signOrdine.textContent = String(ordine).padStart(2, "0");
+        signboard.classList.add("open");
+
+        // Push to recent history (deduplicate consecutive identical calls)
+        if (!history.length || history[0].cassa !== String(cassa) || history[0].ordine !== String(ordine)) {
+          history.unshift({ cassa: String(cassa), ordine: String(ordine) });
+          if (history.length > 6) history.pop();
+          renderHistory();
+        }
+
+        playChime();
+        requestWakeLock();
+      }
+
+      function closeSignboard() {
+        signboard.classList.remove("open");
+        signCenter.classList.remove("attention");
+        onReset();
+      }
+
+      function renderHistory() {
+        const chips = history.map((item) => {
+          return `<button class="history-chip" type="button" data-cassa="${item.cassa}" data-ordine="${item.ordine}">
+            <span class="hc-cassa">${item.cassa}</span><span>-</span><span>${item.ordine}</span>
+          </button>`;
+        }).join("");
+
+        historyBar.innerHTML = `<span class="history-label">Recenti:</span>` +
+          (chips || `<span style="color: var(--muted); font-size: 0.82rem;">nessuno</span>`);
+
+        historyBar.querySelectorAll(".history-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            showSignboard(chip.dataset.cassa, chip.dataset.ordine);
+          });
+        });
+      }
+
+      // AUDIO (Zero-dependency Web Audio API)
+      function getAudioCtx() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTapSound(freq, dur) {
+        if (!config.sound) return;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + dur);
+        } catch (_) {}
+      }
+
+      function playChime() {
+        if (!config.sound) return;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [587.33, 880].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freq;
+            const start = now + idx * 0.09;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.14, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.3);
+          });
+        } catch (_) {}
+      }
+
+      // WAKE LOCK (keep tablet screen on)
+      async function requestWakeLock() {
+        if (!("wakeLock" in navigator)) return;
+        try {
+          if (!wakeLock) {
+            wakeLock = await navigator.wakeLock.request("screen");
+            wakeLock.addEventListener("release", () => { wakeLock = null; });
+          }
+        } catch (_) {}
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          requestWakeLock();
+        }
+      });
+
+      // EVENT LISTENERS
+      document.querySelectorAll(".num-btn[data-digit]").forEach((btn) => {
+        btn.addEventListener("click", () => onDigit(btn.dataset.digit));
+      });
+      btnDel.addEventListener("click", onBackspace);
+      btnGo.addEventListener("click", submitCurrent);
+      btnReset.addEventListener("click", onReset);
+
+      btnSort.addEventListener("click", () => {
+        config.sortCasse = !config.sortCasse;
+        saveConfig();
+        renderTopControls();
+        renderCasse();
+      });
+
+      btnSound.addEventListener("click", () => {
+        config.sound = !config.sound;
+        saveConfig();
+        renderTopControls();
+        if (config.sound) playTapSound(720, 0.05);
+      });
+
+      btnTheme.addEventListener("click", () => {
+        const nextIdx = (THEMES.indexOf(config.theme) + 1) % THEMES.length;
+        config.theme = THEMES[nextIdx];
+        saveConfig();
+        applyTheme();
+      });
+
+      btnFullscreen.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      // Signboard interactions
+      signboard.addEventListener("click", (e) => {
+        if (!config.tapAnywhere) return;
+        if (e.target.closest("button")) return;
+        closeSignboard();
+      });
+
+      btnCloseSign.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeSignboard();
+      });
+
+      btnPulse.addEventListener("click", (e) => {
+        e.stopPropagation();
+        signCenter.classList.remove("attention");
+        void signCenter.offsetWidth;
+        signCenter.classList.add("attention");
+        playChime();
+      });
+
+      // Settings modal
+      btnSettings.addEventListener("click", () => {
+        inputCasse.value = config.casse.join("-");
+        chkSort.checked = config.sortCasse;
+        chkAutoShow.checked = config.autoShow;
+        chkTapAnywhere.checked = config.tapAnywhere;
+        chkSound.checked = config.sound;
+        modalBackdrop.classList.add("open");
+      });
+
+      document.getElementById("btnCancelSettings").addEventListener("click", () => {
+        modalBackdrop.classList.remove("open");
+      });
+
+      document.getElementById("btnDefaultCasse").addEventListener("click", () => {
+        inputCasse.value = DEFAULT_CASSE.join("-");
+      });
+
+      document.getElementById("btnSaveSettings").addEventListener("click", () => {
+        const parsed = inputCasse.value
+          .split(/[\s,\-;]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (parsed.length > 0) {
+          config.casse = parsed;
+        }
+        config.sortCasse = chkSort.checked;
+        config.autoShow = chkAutoShow.checked;
+        config.tapAnywhere = chkTapAnywhere.checked;
+        config.sound = chkSound.checked;
+        saveConfig();
+        renderTopControls();
+        renderCasse();
+        modalBackdrop.classList.remove("open");
+      });
+
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+      });
+
+      // Physical keyboard support (optional convenience)
+      document.addEventListener("keydown", (e) => {
+        if (modalBackdrop.classList.contains("open")) {
+          if (e.key === "Escape") modalBackdrop.classList.remove("open");
+          return;
+        }
+        if (signboard.classList.contains("open")) {
+          if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            closeSignboard();
+          }
+          return;
+        }
+        if (e.key >= "0" && e.key <= "9") {
+          onDigit(e.key);
+        } else if (e.key === "Backspace") {
+          onBackspace();
+        } else if (e.key === "Enter") {
+          submitCurrent();
+        } else if (e.key === "Escape") {
+          onReset();
+        }
+      });
+
+      // Init
+      applyTheme();
+      renderTopControls();
+      renderCasse();
+      updatePreview();
+      requestWakeLock();
+    })();
+  </script>
+</body>
+</html>
