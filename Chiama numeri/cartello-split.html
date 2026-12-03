@@ -182,7 +182,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: clamp(14px, 3.5vw, 48px);
+      gap: clamp(22px, 5vw, 68px);
       padding: 4px 0;
     }
 
@@ -442,103 +442,97 @@
       flex-shrink: 0;
     }
 
-    /* TWO-HANDS SIDE LAYOUTS */
-    [data-layout="sides-lr"] .app,
-    [data-layout="sides-rl"] .app {
+    /* TWO-HANDS SIDE LAYOUT (Casse a sinistra, Numero al centro, Ordine a destra) */
+    [data-layout="sides-lr"] .app {
       display: grid;
-      grid-template-columns: minmax(112px, 23vw) 1fr minmax(112px, 23vw);
+      grid-template-columns: minmax(94px, 15.5vw) 1fr minmax(94px, 15.5vw);
       grid-template-rows: 1fr;
-      gap: 6px;
-      padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      gap: 5px;
+      padding: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
     }
 
-    [data-layout="sides-lr"] .keypad-zone,
-    [data-layout="sides-rl"] .keypad-zone {
+    [data-layout="sides-lr"] .keypad-zone {
       display: contents;
     }
 
-    [data-layout="sides-lr"] .casse-panel { grid-column: 1; grid-row: 1; }
+    [data-layout="sides-lr"] .casse-panel { grid-column: 1; grid-row: 1; padding: 4px; }
     [data-layout="sides-lr"] .display-zone { grid-column: 2; grid-row: 1; }
-    [data-layout="sides-lr"] .numpad-panel { grid-column: 3; grid-row: 1; }
+    [data-layout="sides-lr"] .numpad-panel { grid-column: 3; grid-row: 1; padding: 4px; }
 
-    [data-layout="sides-rl"] .numpad-panel { grid-column: 1; grid-row: 1; }
-    [data-layout="sides-rl"] .display-zone { grid-column: 2; grid-row: 1; }
-    [data-layout="sides-rl"] .casse-panel { grid-column: 3; grid-row: 1; }
-
-    [data-layout="sides-lr"] .pad-title,
-    [data-layout="sides-rl"] .pad-title {
+    [data-layout="sides-lr"] .pad-title {
       display: block;
     }
 
-    [data-layout="sides-lr"] .display-zone,
-    [data-layout="sides-rl"] .display-zone {
+    [data-layout="sides-lr"] .casse-grid,
+    [data-layout="sides-lr"] .numpad-grid {
+      gap: 4px;
+    }
+
+    [data-layout="sides-lr"] .display-zone {
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 8px;
+      padding: 6px 8px;
     }
 
-    [data-layout="sides-lr"] .display-topbar,
-    [data-layout="sides-rl"] .display-topbar {
+    [data-layout="sides-lr"] .display-topbar {
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 4px;
     }
 
-    [data-layout="sides-lr"] .draft-hint,
-    [data-layout="sides-rl"] .draft-hint {
+    [data-layout="sides-lr"] .icon-btn {
+      height: 32px;
+      padding: 0 8px;
+      font-size: 0.8rem;
+    }
+
+    [data-layout="sides-lr"] .draft-bar {
+      padding: 3px 8px;
+    }
+
+    [data-layout="sides-lr"] .draft-hint {
       display: none;
     }
 
-    [data-layout="sides-lr"] .giant-readout,
-    [data-layout="sides-rl"] .giant-readout {
+    [data-layout="sides-lr"] .giant-readout {
       flex-direction: column;
-      gap: clamp(8px, 2vh, 22px);
+      gap: clamp(6px, 1.8vh, 18px);
     }
 
-    [data-layout="sides-lr"] .giant-sep,
-    [data-layout="sides-rl"] .giant-sep {
-      display: none;
+    [data-layout="sides-lr"] .giant-num {
+      font-size: min(34vw, 35dvh);
     }
 
-    [data-layout="sides-lr"] .giant-num,
-    [data-layout="sides-rl"] .giant-num {
-      font-size: min(26vw, 28dvh);
-    }
-
-    [data-layout="sides-lr"] .giant-block.order-block,
-    [data-layout="sides-rl"] .giant-block.order-block {
-      padding-top: 10px;
+    [data-layout="sides-lr"] .giant-block.order-block {
+      padding-top: 8px;
       border-top: 2px solid var(--border);
-      min-width: 65%;
+      min-width: 68%;
     }
 
-    [data-layout="sides-lr"] .numpad-grid,
-    [data-layout="sides-rl"] .numpad-grid {
+    [data-layout="sides-lr"] .numpad-grid {
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(4, 1fr);
     }
 
-    [data-layout="sides-lr"] .cassa-btn,
-    [data-layout="sides-rl"] .cassa-btn {
-      font-size: clamp(0.95rem, 2.3vw, 1.55rem);
+    [data-layout="sides-lr"] .cassa-btn {
+      font-size: clamp(0.95rem, 2.1vw, 1.45rem);
     }
 
-    [data-layout="sides-lr"] .num-btn,
-    [data-layout="sides-rl"] .num-btn {
-      font-size: clamp(1.05rem, 2.5vw, 1.7rem);
+    [data-layout="sides-lr"] .num-btn {
+      font-size: clamp(1rem, 2.3vw, 1.6rem);
     }
 
-    [data-layout="sides-lr"] .num-btn[data-digit="1"], [data-layout="sides-rl"] .num-btn[data-digit="1"] { order: 1; }
-    [data-layout="sides-lr"] .num-btn[data-digit="2"], [data-layout="sides-rl"] .num-btn[data-digit="2"] { order: 2; }
-    [data-layout="sides-lr"] .num-btn[data-digit="3"], [data-layout="sides-rl"] .num-btn[data-digit="3"] { order: 3; }
-    [data-layout="sides-lr"] .num-btn[data-digit="4"], [data-layout="sides-rl"] .num-btn[data-digit="4"] { order: 4; }
-    [data-layout="sides-lr"] .num-btn[data-digit="5"], [data-layout="sides-rl"] .num-btn[data-digit="5"] { order: 5; }
-    [data-layout="sides-lr"] .num-btn[data-digit="6"], [data-layout="sides-rl"] .num-btn[data-digit="6"] { order: 6; }
-    [data-layout="sides-lr"] .num-btn[data-digit="7"], [data-layout="sides-rl"] .num-btn[data-digit="7"] { order: 7; }
-    [data-layout="sides-lr"] .num-btn[data-digit="8"], [data-layout="sides-rl"] .num-btn[data-digit="8"] { order: 8; }
-    [data-layout="sides-lr"] .num-btn[data-digit="9"], [data-layout="sides-rl"] .num-btn[data-digit="9"] { order: 9; }
-    [data-layout="sides-lr"] #btnDel, [data-layout="sides-rl"] #btnDel { order: 10; }
-    [data-layout="sides-lr"] #btnZero, [data-layout="sides-rl"] #btnZero { order: 11; }
-    [data-layout="sides-lr"] #btnGo, [data-layout="sides-rl"] #btnGo { order: 12; }
+    [data-layout="sides-lr"] .num-btn[data-digit="1"] { order: 1; }
+    [data-layout="sides-lr"] .num-btn[data-digit="2"] { order: 2; }
+    [data-layout="sides-lr"] .num-btn[data-digit="3"] { order: 3; }
+    [data-layout="sides-lr"] .num-btn[data-digit="4"] { order: 4; }
+    [data-layout="sides-lr"] .num-btn[data-digit="5"] { order: 5; }
+    [data-layout="sides-lr"] .num-btn[data-digit="6"] { order: 6; }
+    [data-layout="sides-lr"] .num-btn[data-digit="7"] { order: 7; }
+    [data-layout="sides-lr"] .num-btn[data-digit="8"] { order: 8; }
+    [data-layout="sides-lr"] .num-btn[data-digit="9"] { order: 9; }
+    [data-layout="sides-lr"] #btnDel { order: 10; }
+    [data-layout="sides-lr"] #btnZero { order: 11; }
+    [data-layout="sides-lr"] #btnGo { order: 12; }
 
     /* SETTINGS MODAL */
     .modal-backdrop {
@@ -669,7 +663,6 @@
           <div class="giant-lbl cassa-lbl">CASSA</div>
           <div class="giant-num cassa-num placeholder" id="dispCassa">--</div>
         </div>
-        <div class="giant-sep">-</div>
         <div class="giant-block order-block">
           <div class="giant-lbl">ORDINE</div>
           <div class="giant-num order-num placeholder" id="dispOrdine">--</div>
@@ -681,7 +674,6 @@
           <div class="draft-pill" id="draftPill">
             <span>Prossimo:</span>
             <span class="dc" id="draftCassaVal">--</span>
-            <span>-</span>
             <span class="do" id="draftOrdineVal">--</span>
           </div>
           <span class="draft-hint" id="draftHint">Scegli cassa e 2 cifre: aggiorna subito</span>
@@ -734,13 +726,21 @@
         <label for="selLayout">Posizione dei tasti</label>
         <select id="selLayout">
           <option value="bottom">In basso (80% numero sopra, tasti sotto)</option>
-          <option value="sides-lr">Ai lati (2 mani): Casse a sinistra · Ordine a destra</option>
-          <option value="sides-rl">Ai lati (invertito): Ordine a sinistra · Casse a destra</option>
+          <option value="sides-lr">Ai lati (2 mani): Casse a sinistra · Numeri a destra</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="selOrientation">Orientamento schermo</label>
+        <select id="selOrientation">
+          <option value="none">Libero (segue come tieni il tablet)</option>
+          <option value="portrait">Blocca verticale</option>
+          <option value="landscape">Blocca orizzontale</option>
         </select>
       </div>
 
       <label class="toggle-row">
-        <span>Schermo intero + verticale al 1° tocco</span>
+        <span>Schermo intero automatico al 1° tocco</span>
         <input type="checkbox" id="chkAutoFullscreen" />
       </label>
 
@@ -779,7 +779,8 @@
       const DEFAULT_CASSE = [5, 6, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 63];
       const STORAGE_KEY = "chiama_numeri_split_v2";
       const THEMES = ["dark", "light", "highvis"];
-      const LAYOUTS = ["bottom", "sides-lr", "sides-rl"];
+      const LAYOUTS = ["bottom", "sides-lr"];
+      const ORIENTATIONS = ["none", "portrait", "landscape"];
 
       let config = loadConfig();
       let draftCassa = null;
@@ -817,6 +818,7 @@
       const modalBackdrop = document.getElementById("modalBackdrop");
       const inputCasse = document.getElementById("inputCasse");
       const selLayout = document.getElementById("selLayout");
+      const selOrientation = document.getElementById("selOrientation");
       const chkAutoFullscreen = document.getElementById("chkAutoFullscreen");
       const chkKeepCassa = document.getElementById("chkKeepCassa");
       const chkSort = document.getElementById("chkSort");
@@ -832,6 +834,7 @@
             return {
               casse: Array.isArray(p.casse) && p.casse.length ? p.casse : [...DEFAULT_CASSE],
               layout: LAYOUTS.includes(p.layout) ? p.layout : "bottom",
+              orientation: ORIENTATIONS.includes(p.orientation) ? p.orientation : "none",
               autoFullscreen: p.autoFullscreen !== undefined ? Boolean(p.autoFullscreen) : true,
               keepCassa: p.keepCassa !== undefined ? Boolean(p.keepCassa) : true,
               sortCasse: p.sortCasse !== undefined ? Boolean(p.sortCasse) : true,
@@ -844,6 +847,7 @@
         return {
           casse: [...DEFAULT_CASSE],
           layout: "bottom",
+          orientation: "none",
           autoFullscreen: true,
           keepCassa: true,
           sortCasse: true,
@@ -1037,7 +1041,7 @@
       function renderHistory() {
         const chips = history.map((item) => {
           return `<button class="history-chip" type="button" data-cassa="${item.cassa}" data-ordine="${item.ordine}">
-            <span class="hc-cassa">${item.cassa}</span><span>-</span><span>${item.ordine}</span>
+            <span class="hc-cassa">${item.cassa}</span><span>${item.ordine}</span>
           </button>`;
         }).join("");
 
@@ -1158,10 +1162,16 @@
         applyTheme();
       });
 
-      async function lockPortraitOrientation() {
+      async function lockSelectedOrientation() {
         try {
+          if (config.orientation === "none") {
+            if (screen.orientation && typeof screen.orientation.unlock === "function") {
+              screen.orientation.unlock();
+            }
+            return;
+          }
           if (screen.orientation && typeof screen.orientation.lock === "function") {
-            await screen.orientation.lock("portrait");
+            await screen.orientation.lock(config.orientation);
           }
         } catch (_) {}
       }
@@ -1172,7 +1182,7 @@
             await document.documentElement.requestFullscreen();
           } catch (_) {}
         }
-        await lockPortraitOrientation();
+        await lockSelectedOrientation();
       }
 
       btnFullscreen.addEventListener("click", async () => {
@@ -1187,7 +1197,7 @@
 
       document.addEventListener("fullscreenchange", () => {
         if (document.fullscreenElement) {
-          lockPortraitOrientation();
+          lockSelectedOrientation();
         }
       });
 
@@ -1201,10 +1211,15 @@
         if (!pwaDiag) return;
         const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
         let manifestOk = false;
+        let iconOk = false;
         let swOk = false;
         try {
           const res = await fetch("./manifest.json", { cache: "no-store" });
           manifestOk = res.ok;
+        } catch (_) {}
+        try {
+          const res = await fetch("./icon-192.png", { cache: "no-store" });
+          iconOk = res.ok;
         } catch (_) {}
         try {
           if ("serviceWorker" in navigator) {
@@ -1216,6 +1231,7 @@
         pwaDiag.innerHTML =
           `<strong>Stato Web App:</strong> HTTPS: ${isSecure ? "OK" : "NO"} · ` +
           `manifest.json: ${manifestOk ? "OK" : "MANCANTE"} · ` +
+          `icona: ${iconOk ? "OK" : "MANCANTE"} · ` +
           `Service Worker: ${swOk ? "OK" : "NO"}` +
           (standalone ? " · <strong>Aperta come App</strong>" : "");
       }
@@ -1242,6 +1258,7 @@
       btnSettings.addEventListener("click", () => {
         inputCasse.value = config.casse.join("-");
         selLayout.value = config.layout;
+        selOrientation.value = config.orientation;
         chkAutoFullscreen.checked = config.autoFullscreen;
         chkKeepCassa.checked = config.keepCassa;
         chkSort.checked = config.sortCasse;
@@ -1266,6 +1283,7 @@
           .filter(Boolean);
         if (parsed.length > 0) config.casse = parsed;
         config.layout = LAYOUTS.includes(selLayout.value) ? selLayout.value : "bottom";
+        config.orientation = ORIENTATIONS.includes(selOrientation.value) ? selOrientation.value : "none";
         config.autoFullscreen = chkAutoFullscreen.checked;
         config.keepCassa = chkKeepCassa.checked;
         config.sortCasse = chkSort.checked;
@@ -1273,6 +1291,7 @@
         config.sound = chkSound.checked;
         saveConfig();
         applyLayout();
+        lockSelectedOrientation();
         renderControls();
         renderCasse();
         updateDraftUI();
@@ -1300,7 +1319,7 @@
       renderCasse();
       updateDraftUI();
       requestWakeLock();
-      lockPortraitOrientation();
+      lockSelectedOrientation();
 
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
